@@ -23,7 +23,7 @@ def type_number(app, n):
     app.press("ok")
 
 
-@pytest.mark.parametrize("players", [2, 3, 4])
+@pytest.mark.parametrize("players", [2])        # vs computer is one-on-one
 def test_a_whole_match_ends_with_someone_on_three(app, players):
     app.players = players
     app.start("cpu", "hard")
@@ -79,3 +79,11 @@ def test_cracking_starts_a_new_round_with_the_next_starter(app):
             break
     assert m.state["round"] == 2 and m.state["wins"]["1"] == 1
     assert m.state["starter"] == 2 and m.turn == 2
+
+
+def test_vs_computer_is_always_two_players(app):
+    app.players = 4                      # the count picked for online play
+    app.go("levels")
+    assert not any("players" in b.label or "snakes" in b.label for b in app.buttons)
+    app.start("cpu", "easy")
+    assert app.match.players == 2
